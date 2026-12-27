@@ -116,12 +116,8 @@ function insert_norebuild<Func extends (...args: any) => void>(this: TaskCollect
         this._tasks = func;
         this.length = 1;
     }
-    else if (this.length === 1) {
-        func.unshift(this._tasks as Func);
-        this._tasks = func;
-        this.length = this._tasks.length;
-    }
     else {
+        if (typeof this._tasks === 'function') this._tasks = [ this._tasks ];
         (this._tasks as Func[]).splice(index, 0, ...func);
         this.length = this._tasks.length;
     }
@@ -132,12 +128,8 @@ function insert_rebuild<Func extends (...args: any) => void>(this: TaskCollectio
         this._tasks = func;
         this.length = 1;
     }
-    else if (this.length === 1) {
-        func.unshift(this._tasks as Func);
-        this._tasks = func;
-        this.length = this._tasks.length;
-    }
     else {
+        if (typeof this._tasks === 'function') this._tasks = [ this._tasks ];
         (this._tasks as Func[]).splice(index, 0, ...func);
         this.length = this._tasks.length;
     }

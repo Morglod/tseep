@@ -1,7 +1,7 @@
 import type { DefaultEventMap, IEventEmitter } from './types';
 import { TaskCollection } from './task-collection';
 import { _fast_remove_single } from './task-collection/utils';
-import { nullObj, ArgsNum } from './utils';
+import { nullObj, ArgsNum, countOnceListeners } from './utils';
 
 function emit(this: EventEmitter, event: string, a: any, b: any, c: any, d: any, e: any) {
     const ev = this.events[event];
@@ -295,17 +295,17 @@ function eventNames<EventMap extends DefaultEventMap = DefaultEventMap>(this: Ev
     }
     else {
         const keys = Object.keys(this.events).filter((x: any) => this.events[x] && this.events[x].length);
-        const keysO = Object.keys(this.onceEvents).filter((x: any) => this.onceEvents[x] && this.onceEvents[x].length);
+        const keysO = Object.keys(this.onceEvents).filter((x: any) => !this.events[x]?.length && countOnceListeners(this.onceEvents[x]));
         return [ ...keys, ...keysO, ...Array.from(this._symbolKeys).filter((x: any) => (
             ((x in this.events) && this.events[x] && this.events[x].length) ||
-            ((x in this.onceEvents) && this.onceEvents[x] && this.onceEvents[x].length)
+            countOnceListeners(this.onceEvents[x])
         )) ];
     }
 }
 
 function listenerCount<EventMap extends DefaultEventMap = DefaultEventMap, EventKey extends keyof EventMap = string>(this: EventEmitter<EventMap>, type: EventKey): number {
     if (this.emit === (emit as any)) return this.events[type] && this.events[type].length || 0;
-    else return (this.events[type] && this.events[type].length || 0) + (this.onceEvents[type] && this.onceEvents[type].length || 0);
+    else return (this.events[type] && this.events[type].length || 0) + countOnceListeners(this.onceEvents[type]);
 }
 
 EventEmitter.prototype.emit = emit as any;
